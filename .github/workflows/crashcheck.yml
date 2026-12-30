@@ -29,7 +29,7 @@ jobs:
           python3 - <<'PY'
           import struct, zlib
           def png(path, w, h, seed):
-              raw = b''.join(b'\x00' + bytes(((x*seed+y)%256, (y*3)%256, (x+y*seed)%256) for x in range(w)) for y in range(h))
+              raw = b''.join(b'\x00' + bytes(v for x in range(w) for v in ((x*seed+y)%256, (y*3)%256, (x+y*seed)%256)) for y in range(h))
               def ch(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t+d) & 0xffffffff)
               open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b''))
           png('media/photo1.png', 320, 240, 3); png('media/photo2.png', 400, 300, 7)
